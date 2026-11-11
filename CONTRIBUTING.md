@@ -126,7 +126,7 @@ vendor/bin/phpunit
 vendor/bin/phpunit --coverage-html build/logs/
 
 # Run a specific module's tests
-vendor/bin/phpunit --bootstrap=modules/unittest/bootstrap.php modules/unittest/tests.php
+vendor/bin/phpunit modules/unittest/tests.php
 ```
 
 If you see failures on an unmodified checkout, please open a [GitHub issue](https://github.com/hospicedev/konine/issues) with the full output.

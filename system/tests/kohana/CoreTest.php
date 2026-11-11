@@ -260,7 +260,7 @@ class Kohana_CoreTest extends Unittest_TestCase
 	}
 
 	/**
-	 * Deprecations must reach PHPUnit (see modules/unittest/bootstrap.php),
+	 * Deprecations must reach PHPUnit (see phpunit-bootstrap.php),
 	 * so new ones fail the suite. This fails if E_DEPRECATED is masked again,
 	 * or if Kohana::error_handler() turns the deprecation into an exception.
 	 * IgnoreDeprecations keeps the expected deprecation from failing the run.

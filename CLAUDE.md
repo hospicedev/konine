@@ -171,7 +171,7 @@ Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`
 
 ## Testing
 
-Tests use PHPUnit `^10.5` bootstrapped via `modules/unittest/bootstrap.php`.
+Tests use PHPUnit `^10.5`. Konine's own suite is bootstrapped via `phpunit-bootstrap.php`, which loads the standard `modules/unittest/bootstrap.php` (the one applications use) and then reports deprecations to PHPUnit.
 
 - Test files live in `system/tests/` and `modules/*/tests/`
 - Test suite is defined in `phpunit.xml` at the project root
