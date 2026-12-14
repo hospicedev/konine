@@ -3,8 +3,9 @@
  * [Kohana Cache](api/Kohana_Cache) APC driver. Provides an opcode based
  * driver for the Kohana Cache library.
  *
- * [!!] Deprecated: the APC extension was never released for PHP 7 or later,
- *      so this driver cannot be used on any supported PHP version. Use the
+ * [!!] Deprecated: the APC extension is not available on PHP 8 or later
+ *      (the apcu_bc compatibility extension only supported PHP 7), so this
+ *      driver cannot be used on any supported PHP version. Use the
  *      [Cache_Apcu] driver (`'driver' => 'apcu'`) instead. This class may be
  *      removed in a future major version.
  *
@@ -35,7 +36,7 @@
  * *  PHP 5.2.4 or greater
  * *  APC PHP extension
  *
- * @deprecated  3.5.0  The APC extension is not available on PHP 7 or later. Use Cache_Apcu (driver `apcu`) instead.
+ * @deprecated  3.5.0  The APC extension is not available on PHP 8 or later. Use Cache_Apcu (driver `apcu`) instead.
  * @package    Kohana/Cache
  * @category   Base
  * @author     Kohana Team

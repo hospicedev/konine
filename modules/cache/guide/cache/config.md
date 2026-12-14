@@ -85,7 +85,7 @@ failure_callback | __NO__   | (_[callback](http://www.php.net/manual/en/language
 
 ## APC settings
 
-[!!] The APC driver is deprecated. The APC extension is not available on PHP 7 or later, so this driver always throws a [Cache_Exception]. Use the [APCu settings](#apcu-settings) instead.
+[!!] The APC driver is deprecated. The APC extension is not available on PHP 8 or later, so this driver always throws a [Cache_Exception]. Use the [APCu settings](#apcu-settings) instead.
 
 	'apc'      => array
 	(

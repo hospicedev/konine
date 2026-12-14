@@ -12,7 +12,7 @@ instances of cache engines through a grouped singleton pattern.
  *  Memcached ([Cache_Memcache])
  *  Memcached-tags ([Cache_Memcachetag])
  *  SQLite ([Cache_Sqlite])
- *  Wincache
+ *  Wincache (the WinCache extension has no PHP 8 release)
 
 ## Introduction to caching
 
@@ -23,7 +23,9 @@ a complex set of instructions.
 Caching engines that use memory are considerably faster than file based alternatives. But
 memory is limited whereas disk space is plentiful. If caching large datasets, such as large database result sets, it is best to use file caching.
 
-[!!] Cache drivers require the relevant PHP extensions to be installed. APCu, Memcache, Memcached and Wincache all require non-standard PHP extensions. The APC driver is deprecated: the APC extension is not available on PHP 7 or later, so use APCu instead.
+[!!] Cache drivers require the relevant PHP extensions to be installed. APCu, Memcache, Memcached and Wincache all require non-standard PHP extensions. The APC driver is deprecated: the APC extension is not available on PHP 8 or later, so use APCu instead.
+
+[!!] APCu memory is shared by every PHP-FPM pool under the same FPM master process, so on shared or multi-tenant hosts other sites in that FPM instance can read or overwrite cached entries. Don't cache sensitive data in APCu on shared hosts, or run each tenant under its own FPM master. APCu is also not shared between the CLI and the web server, so a Minion task cannot clear or read the web server's APCu cache.
 
 ## What the Kohana Cache module does (and does not do)
 
@@ -45,8 +47,8 @@ Getting and setting values to cache is very simple when using the _Kohana Cache_
 Driver           | Storage      | Speed     | Tags     | Distributed | Automatic Garbage Collection | Notes
 ---------------- | ------------ | --------- | -------- | ----------- | ---------------------------- | -----------------------
 APCu             | __Memory__   | Excellent | No       | No          | Yes | Widely available in-memory user cache
-APC              | __Memory__   | n/a       | No       | No          | Yes | **Deprecated**: not available on PHP 7 or later, use APCu
-Wincache         | __Memory__   | Excellent | No       | No          | Yes | Windows in-memory user cache
+APC              | __Memory__   | n/a       | No       | No          | Yes | **Deprecated**: not available on PHP 8 or later, use APCu
+Wincache         | __Memory__   | Excellent | No       | No          | Yes | Windows in-memory user cache. The WinCache extension has no PHP 8 release
 File             | __Disk__     | Poor      | No       | No          | No  | Marginally faster than execution
 Memcache (tag)   | __Memory__   | Good      | No (yes) | Yes         | Yes | Generally fast distributed solution, but has a speed hit due to variable network latency and serialization
 Sqlite           | __Disk__     | Poor      | Yes      | No          | No  | Marginally faster than execution
