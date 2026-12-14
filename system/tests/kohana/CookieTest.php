@@ -178,6 +178,7 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 * before, so existing overrides and mocks keep working.
 	 *
 	 * @covers Cookie::set
+	 * @covers Cookie::_dispatch
 	 */
 	public function test_set_without_samesite_uses_legacy_setcookie_proxy()
 	{
@@ -199,6 +200,7 @@ class Kohana_CookieTest extends Unittest_TestCase
 
 	/**
 	 * @covers Cookie::delete
+	 * @covers Cookie::_dispatch
 	 */
 	public function test_delete_without_samesite_uses_legacy_setcookie_proxy()
 	{
@@ -231,6 +233,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 *
 	 * @dataProvider provider_valid_samesite
 	 * @covers Cookie::set
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_set_with_samesite_passes_options_array($configured, $expected)
 	{
@@ -265,6 +269,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 *
 	 * @dataProvider provider_valid_samesite
 	 * @covers Cookie::delete
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_delete_with_samesite_passes_options_array($configured, $expected)
 	{
@@ -290,6 +296,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 
 	/**
 	 * @covers Cookie::delete
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_delete_with_samesite_does_not_require_configured_salt()
 	{
@@ -328,6 +336,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 *
 	 * @dataProvider provider_invalid_samesite
 	 * @covers Cookie::set
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_set_with_invalid_samesite_throws($samesite)
 	{
@@ -355,6 +365,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 *
 	 * @dataProvider provider_invalid_samesite
 	 * @covers Cookie::delete
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_delete_with_invalid_samesite_throws($samesite)
 	{
@@ -400,6 +412,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 *
 	 * @dataProvider provider_insecure_values
 	 * @covers Cookie::set
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_set_with_samesite_none_without_secure_throws($secure)
 	{
@@ -427,6 +441,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 *
 	 * @dataProvider provider_insecure_values
 	 * @covers Cookie::delete
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_delete_with_samesite_none_without_secure_throws($secure)
 	{
@@ -451,6 +467,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 
 	/**
 	 * @covers Cookie::set
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_set_with_samesite_lax_or_strict_does_not_require_secure()
 	{
@@ -469,6 +487,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 *
 	 * @covers Cookie::get
 	 * @covers Cookie::set
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_get_round_trips_signed_cookie_with_samesite()
 	{
@@ -483,6 +503,8 @@ class Kohana_CookieTest extends Unittest_TestCase
 
 	/**
 	 * @covers Cookie::get
+	 * @covers Cookie::_dispatch
+	 * @covers Cookie::_samesite
 	 */
 	public function test_get_deletes_tampered_cookie_with_samesite()
 	{
