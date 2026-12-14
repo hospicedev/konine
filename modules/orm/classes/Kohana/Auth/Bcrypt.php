@@ -77,6 +77,74 @@ class Kohana_Auth_Bcrypt extends Auth {
     }
 
     /**
+     * Checks if a session is active and, optionally, that the user holds the
+     * given role(s). Works like [Auth_ORM::logged_in].
+     *
+     * Without a role (NULL, or an empty string or array) this behaves exactly
+     * like [Auth::logged_in]: any user in the session counts. With a role,
+     * the user must be a loaded Model_User that holds every requested role.
+     *
+     * [!!] Don't pass a role taken from user input: an empty or falsy value
+     *      (such as '' or '0') means no role check.
+     *
+     *     // Is anyone logged in?
+     *     $auth->logged_in();
+     *
+     *     // Is the user an admin?
+     *     $auth->logged_in('admin');
+     *
+     *     // Does the user hold both roles?
+     *     $auth->logged_in(['login', 'admin']);
+     *
+     * @param   mixed    $role Role name string, role ORM object, or array with role names
+     * @return  boolean
+     */
+    public function logged_in($role = NULL)
+    {
+        if ( ! $role)
+        {
+            // No role requested: keep the behaviour inherited from Auth
+            return parent::logged_in();
+        }
+
+        // Get the user from the session (or an autologin cookie)
+        $user = $this->get_user();
+
+        if ( ! ($user instanceof Model_User) OR ! $user->loaded())
+        {
+            // Roles can only be checked for a loaded ORM user
+            return FALSE;
+        }
+
+        if (is_array($role))
+        {
+            // Get all the roles
+            $roles = ORM::factory('Role')
+                ->where('name', 'IN', $role)
+                ->find_all()
+                ->as_array(NULL, 'id');
+
+            // Make sure all the roles are valid ones
+            if (count($roles) !== count($role))
+                return FALSE;
+        }
+        elseif ( ! is_object($role))
+        {
+            // Load the role
+            $roles = ORM::factory('Role', ['name' => $role]);
+
+            if ( ! $roles->loaded())
+                return FALSE;
+        }
+        else
+        {
+            $roles = $role;
+        }
+
+        return $user->has('roles', $roles);
+    }
+
+    /**
      * Log a user out and remove any autologin cookies.
      *
      * @param   boolean  $destroy     completely destroy the session
