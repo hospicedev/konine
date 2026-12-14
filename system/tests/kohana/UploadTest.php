@@ -299,13 +299,122 @@ class Kohana_UploadTest extends Unittest_TestCase
 	{
 		$this->assertFalse(Kohana_UploadTest_TestableUpload::image_size('/nonexistent/konine/upload.png'));
 	}
+
+	/**
+	 * Builds a $_FILES item for a local file. Kohana_UploadTest_TestableUpload
+	 * treats it as uploaded, because is_uploaded_file() is always FALSE here.
+	 *
+	 * @param  string  $file  path to the file
+	 * @return array
+	 */
+	protected function uploaded_file($file)
+	{
+		return [
+			'error'    => UPLOAD_ERR_OK,
+			'name'     => basename($file),
+			'type'     => 'application/octet-stream',
+			'tmp_name' => $file,
+			'size'     => filesize($file),
+		];
+	}
+
+	/**
+	 * Upload::image() must reject an uploaded SVG, on PHP 8.5 as on 8.4.
+	 *
+	 * @test
+	 * @covers Upload::image
+	 * @covers Upload::_image_size
+	 * @see https://github.com/hospicedev/konine/issues/44
+	 */
+	public function test_image_rejects_svg_upload()
+	{
+		$file = tempnam(sys_get_temp_dir(), 'konine_upload_');
+		file_put_contents($file, '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50"><script>alert(1)</script></svg>');
+
+		try
+		{
+			$this->assertFalse(Kohana_UploadTest_TestableUpload::image($this->uploaded_file($file)));
+		}
+		finally
+		{
+			unlink($file);
+		}
+	}
+
+	/**
+	 * Provider for test_image_checks_dimensions
+	 *
+	 * @return array of [$expected, $max_width_delta, $max_height_delta, $exact], keyed by description
+	 */
+	public static function provider_image_dimensions()
+	{
+		return [
+			'no limits'            => [TRUE, NULL, NULL, FALSE],
+			'within limits'        => [TRUE, 1, 1, FALSE],
+			'at limits'            => [TRUE, 0, 0, FALSE],
+			'too wide'             => [FALSE, -1, 0, FALSE],
+			'too tall'             => [FALSE, 0, -1, FALSE],
+			'exact match'          => [TRUE, 0, 0, TRUE],
+			'exact, smaller image' => [FALSE, 1, 0, TRUE],
+		];
+	}
+
+	/**
+	 * Raster uploads are still accepted and checked against the limits.
+	 *
+	 * @test
+	 * @dataProvider provider_image_dimensions
+	 * @covers Upload::image
+	 * @covers Upload::_image_size
+	 *
+	 * @param boolean      $expected          expected result
+	 * @param integer|NULL $max_width_delta   added to the image width for the limit, or NULL for no limit
+	 * @param integer|NULL $max_height_delta  added to the image height for the limit, or NULL for no limit
+	 * @param boolean      $exact             match dimensions exactly
+	 */
+	public function test_image_checks_dimensions($expected, $max_width_delta, $max_height_delta, $exact)
+	{
+		$file = Kohana::find_file('tests', 'test_data/github', 'png');
+		list($width, $height) = getimagesize($file);
+
+		$max_width  = ($max_width_delta === NULL) ? NULL : $width + $max_width_delta;
+		$max_height = ($max_height_delta === NULL) ? NULL : $height + $max_height_delta;
+
+		$this->assertSame(
+			$expected,
+			Kohana_UploadTest_TestableUpload::image($this->uploaded_file($file), $max_width, $max_height, $exact)
+		);
+	}
+
+	/**
+	 * Files that were not uploaded are rejected before they are read.
+	 *
+	 * @test
+	 * @covers Upload::image
+	 */
+	public function test_image_rejects_file_that_was_not_uploaded()
+	{
+		$file = Kohana::find_file('tests', 'test_data/github', 'png');
+
+		$this->assertFalse(Upload::image($this->uploaded_file($file)));
+	}
 }
 
 /**
- * Exposes the protected image size check, because Upload::image() itself
- * requires a real HTTP upload (is_uploaded_file()).
+ * Exposes the protected image size check, and treats any file without an
+ * upload error as uploaded, because Upload::image() otherwise requires a real
+ * HTTP upload (is_uploaded_file()).
  */
 class Kohana_UploadTest_TestableUpload extends Upload {
+
+	/**
+	 * @param  array  $file  $_FILES item
+	 * @return boolean
+	 */
+	public static function not_empty(array $file)
+	{
+		return (isset($file['error'], $file['tmp_name']) AND $file['error'] === UPLOAD_ERR_OK);
+	}
 
 	/**
 	 * @param  string  $filename

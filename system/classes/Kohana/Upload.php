@@ -219,7 +219,7 @@ class Kohana_Upload {
 	 */
 	public static function image(array $file, $max_width = NULL, $max_height = NULL, $exact = FALSE)
 	{
-		if (Upload::not_empty($file))
+		if (static::not_empty($file))
 		{
 			$size = static::_image_size($file['tmp_name']);
 
