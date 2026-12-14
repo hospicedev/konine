@@ -774,6 +774,76 @@ class Kohana_ArrTest extends Unittest_TestCase
 	}
 
 	/**
+	 * Provides test data for test_path_null_key_raises_no_deprecation()
+	 *
+	 * An empty path array makes array_shift() return NULL, and a path array
+	 * can also contain NULL explicitly. $array[NULL] and $array[''] are the
+	 * same element, so the result must be unchanged.
+	 *
+	 * @return array
+	 */
+	public static function provider_path_null_key_raises_no_deprecation()
+	{
+		$array = [
+			''  => 'empty key',
+			'a' => 1,
+		];
+
+		$nested = [
+			'' => ['name' => 'nested'],
+		];
+
+		return [
+			'empty path finds empty key'     => ['empty key', $array, []],
+			'empty path without empty key'   => ['default', ['a' => 1], [], 'default'],
+			'empty path on empty array'      => ['default', [], [], 'default'],
+			'explicit NULL key'              => ['empty key', $array, [NULL]],
+			'NULL key then nested key'       => ['nested', $nested, [NULL, 'name']],
+			'NULL key not found'             => ['default', ['a' => 1], [NULL], 'default'],
+		];
+	}
+
+	/**
+	 * Tests Arr::path() with an empty path array or a NULL key returns the
+	 * same values and raises no deprecation. PHP 8.5 deprecates NULL as an
+	 * array offset.
+	 *
+	 * @test
+	 * @dataProvider provider_path_null_key_raises_no_deprecation
+	 * @covers Arr::path
+	 * @see https://github.com/hospicedev/konine/issues/54
+	 * @param mixed  $expected  The expected value
+	 * @param array  $array     The array to search
+	 * @param array  $path      The path as an array of keys
+	 * @param mixed  $default   The value to return if dnx
+	 */
+	public function test_path_null_key_raises_no_deprecation($expected, $array, $path, $default = NULL)
+	{
+		[$result, $deprecations] = $this->call_capturing_deprecations(function () use ($array, $path, $default)
+		{
+			return Arr::path($array, $path, $default);
+		});
+
+		$this->assertSame($expected, $result);
+		$this->assertSame([], $deprecations);
+	}
+
+	/**
+	 * ArrayAccess objects must still receive a NULL key unchanged, because
+	 * an implementation may treat NULL and '' differently.
+	 *
+	 * @test
+	 * @covers Arr::path
+	 */
+	public function test_path_passes_null_key_to_array_access_unchanged()
+	{
+		$object = new Kohana_ArrTest_RecordingArrayAccess;
+
+		$this->assertSame('value for NULL', Arr::path($object, []));
+		$this->assertSame([NULL, NULL], $object->offsets);
+	}
+
+	/**
 	 * Calls $callback with E_DEPRECATED captured locally, as the unittest
 	 * bootstrap masks it.
 	 *
@@ -804,4 +874,44 @@ class Kohana_ArrTest extends Unittest_TestCase
 
 		return [$result, $deprecations];
 	}
+}
+
+/**
+ * Traversable ArrayAccess implementation (which Arr::is_array() accepts)
+ * that records the offsets it receives.
+ */
+class Kohana_ArrTest_RecordingArrayAccess implements ArrayAccess, IteratorAggregate {
+
+	/**
+	 * @var  array  offsets passed to offsetExists() and offsetGet()
+	 */
+	public $offsets = [];
+
+	public function offsetExists(mixed $offset): bool
+	{
+		$this->offsets[] = $offset;
+
+		return ($offset === NULL);
+	}
+
+	public function offsetGet(mixed $offset): mixed
+	{
+		$this->offsets[] = $offset;
+
+		return ($offset === NULL) ? 'value for NULL' : 'value for '.var_export($offset, TRUE);
+	}
+
+	public function offsetSet(mixed $offset, mixed $value): void
+	{
+	}
+
+	public function offsetUnset(mixed $offset): void
+	{
+	}
+
+	public function getIterator(): Iterator
+	{
+		return new ArrayIterator([]);
+	}
+
 }
