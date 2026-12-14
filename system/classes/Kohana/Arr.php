@@ -132,6 +132,11 @@ class Kohana_Arr {
 				// Make the key an integer (non-string keys are left as they are)
 				$key = (int) $key;
 			}
+			elseif ($key === NULL AND is_array($array))
+			{
+				// $array[NULL] is $array['']; use '' as NULL offsets are deprecated in PHP 8.5
+				$key = '';
+			}
 
 			if (isset($array[$key]))
 			{
