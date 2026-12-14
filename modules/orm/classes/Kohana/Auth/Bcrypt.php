@@ -84,6 +84,9 @@ class Kohana_Auth_Bcrypt extends Auth {
      * like [Auth::logged_in]: any user in the session counts. With a role,
      * the user must be a loaded Model_User that holds every requested role.
      *
+     * [!!] Don't pass a role taken from user input: an empty or falsy value
+     *      (such as '' or '0') means no role check.
+     *
      *     // Is anyone logged in?
      *     $auth->logged_in();
      *
