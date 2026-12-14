@@ -377,6 +377,117 @@ class Kohana_Auth_ORMTest extends Unittest_TestCase
 		$this->assertTrue($auth->logged_in());
 		$this->assertSame('alice', $auth->get_user()->username);
 	}
+
+	/**
+	 * Provider for test_logged_in_checks_roles()
+	 *
+	 * Each driver is run with the same role checks. The user has only the
+	 * 'login' role.
+	 *
+	 * @return array of [$driver, $role, $expected], keyed by description
+	 */
+	public static function provider_logged_in_checks_roles()
+	{
+		$cases = [
+			'no role'                    => [NULL, TRUE],
+			'role the user has'          => ['login', TRUE],
+			'role the user lacks'        => ['admin', FALSE],
+			'unknown role'               => ['no-such-role', FALSE],
+			'array of roles the user has' => [['login'], TRUE],
+			'array with a missing role'  => [['login', 'admin'], FALSE],
+			'array with an unknown role' => [['login', 'no-such-role'], FALSE],
+		];
+
+		$data = [];
+
+		foreach (['ORM', 'Bcrypt'] as $driver)
+		{
+			foreach ($cases as $name => $case)
+			{
+				$data[$driver.': '.$name] = array_merge([$driver], $case);
+			}
+		}
+
+		return $data;
+	}
+
+	/**
+	 * logged_in($role) must check the requested role(s), not just that a user
+	 * is logged in. Auth_Bcrypt used to inherit Auth::logged_in(), which
+	 * ignores $role, so any logged-in user passed every role check.
+	 *
+	 * @test
+	 * @dataProvider provider_logged_in_checks_roles
+	 * @covers Auth_ORM::logged_in
+	 * @covers Auth_Bcrypt::logged_in
+	 * @param string $driver   Auth driver
+	 * @param mixed  $role     Role name, array of role names, or NULL
+	 * @param bool   $expected Expected result
+	 */
+	public function test_logged_in_checks_roles($driver, $role, $expected)
+	{
+		$auth = $this->auth($driver);
+		$this->insert_user('member', $auth->hash('password'), [1]);
+
+		$auth->force_login('member');
+
+		$this->assertSame($expected, $auth->logged_in($role));
+	}
+
+	/**
+	 * Static provider of both ORM-backed drivers, for the logged_in() tests
+	 *
+	 * @return array
+	 */
+	public static function provider_logged_in_drivers()
+	{
+		return [
+			'ORM'    => ['ORM'],
+			'Bcrypt' => ['Bcrypt'],
+		];
+	}
+
+	/**
+	 * A role ORM object is checked against the user's roles too.
+	 *
+	 * @test
+	 * @dataProvider provider_logged_in_drivers
+	 * @covers Auth_ORM::logged_in
+	 * @covers Auth_Bcrypt::logged_in
+	 * @param string $driver Auth driver
+	 */
+	public function test_logged_in_checks_role_object($driver)
+	{
+		$auth = $this->auth($driver);
+		$this->insert_user('member', $auth->hash('password'), [1]);
+		$this->insert_user('boss', $auth->hash('password'), [1, 2]);
+
+		$admin = ORM::factory('Role', ['name' => 'admin']);
+
+		$auth->force_login('member');
+		$this->assertFalse($auth->logged_in($admin), 'User without the role');
+
+		$auth->force_login('boss');
+		$this->assertTrue($auth->logged_in($admin), 'User with the role');
+	}
+
+	/**
+	 * With nobody logged in, every check fails, with or without a role.
+	 *
+	 * @test
+	 * @dataProvider provider_logged_in_drivers
+	 * @covers Auth_ORM::logged_in
+	 * @covers Auth_Bcrypt::logged_in
+	 * @param string $driver Auth driver
+	 */
+	public function test_logged_in_is_false_without_user($driver)
+	{
+		$auth = $this->auth($driver);
+
+		$this->assertFalse($auth->logged_in());
+		$this->assertFalse($auth->logged_in('login'));
+		$this->assertFalse($auth->logged_in(['login']));
+	}
 }
 
 /**
