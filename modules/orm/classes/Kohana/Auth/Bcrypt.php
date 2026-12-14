@@ -77,6 +77,56 @@ class Kohana_Auth_Bcrypt extends Auth {
     }
 
     /**
+     * Checks if a session is active and, optionally, that the user holds the given role(s).
+     *
+     * @param   mixed    $role Role name string, role ORM object, or array with role names
+     * @return  boolean
+     */
+    public function logged_in($role = NULL)
+    {
+        // Get the user from the session
+        $user = $this->get_user();
+
+        if ( ! $user)
+            return FALSE;
+
+        if ( ! ($user instanceof Model_User) OR ! $user->loaded())
+            return FALSE;
+
+        // If no role was requested, no further checking is needed
+        if ( ! $role)
+            return TRUE;
+
+        if (is_array($role))
+        {
+            // Get all the roles
+            $roles = ORM::factory('Role')
+                ->where('name', 'IN', $role)
+                ->find_all()
+                ->as_array(NULL, 'id');
+
+            // Make sure all the roles are valid ones
+            if (count($roles) !== count($role))
+                return FALSE;
+        }
+        elseif ( ! is_object($role))
+        {
+            // Load the role
+            $roles = ORM::factory('Role', ['name' => $role]);
+
+            if ( ! $roles->loaded())
+                return FALSE;
+        }
+        else
+        {
+            $roles = $role;
+        }
+
+        return $user->has('roles', $roles);
+    }
+
+
+    /**
      * Log a user out and remove any autologin cookies.
      *
      * @param   boolean  $destroy     completely destroy the session
