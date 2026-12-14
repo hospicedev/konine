@@ -13,7 +13,7 @@ Currently this module supports the following cache methods.
 3. Memcached-tags (Supports tags)
 4. SQLite (Supports tags)
 5. File
-6. Wincache (the WinCache extension has no PHP 8 release)
+6. Wincache
 7. APC (**deprecated**: the APC extension is not available on PHP 8 or later, use APCu instead)
 
 Planned support

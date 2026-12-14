@@ -12,7 +12,7 @@ instances of cache engines through a grouped singleton pattern.
  *  Memcached ([Cache_Memcache])
  *  Memcached-tags ([Cache_Memcachetag])
  *  SQLite ([Cache_Sqlite])
- *  Wincache (the WinCache extension has no PHP 8 release)
+ *  Wincache
 
 ## Introduction to caching
 
@@ -48,7 +48,7 @@ Driver           | Storage      | Speed     | Tags     | Distributed | Automatic
 ---------------- | ------------ | --------- | -------- | ----------- | ---------------------------- | -----------------------
 APCu             | __Memory__   | Excellent | No       | No          | Yes | Widely available in-memory user cache
 APC              | __Memory__   | n/a       | No       | No          | Yes | **Deprecated**: not available on PHP 8 or later, use APCu
-Wincache         | __Memory__   | Excellent | No       | No          | Yes | Windows in-memory user cache. The WinCache extension has no PHP 8 release
+Wincache         | __Memory__   | Excellent | No       | No          | Yes | Windows in-memory user cache
 File             | __Disk__     | Poor      | No       | No          | No  | Marginally faster than execution
 Memcache (tag)   | __Memory__   | Good      | No (yes) | Yes         | Yes | Generally fast distributed solution, but has a speed hit due to variable network latency and serialization
 Sqlite           | __Disk__     | Poor      | Yes      | No          | No  | Marginally faster than execution
