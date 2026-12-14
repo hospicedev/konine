@@ -472,6 +472,31 @@ class Kohana_Auth_ORMTest extends Unittest_TestCase
 	}
 
 	/**
+	 * Without a role, Auth_Bcrypt::logged_in() keeps the behaviour it
+	 * inherited from Auth::logged_in(): any user in the session counts, even
+	 * an object that is not a loaded Model_User. A role check still fails
+	 * for such a user, because its roles cannot be checked.
+	 *
+	 * @test
+	 * @covers Auth_Bcrypt::logged_in
+	 */
+	public function test_bcrypt_logged_in_without_role_accepts_any_session_user()
+	{
+		$auth = $this->auth('Bcrypt');
+
+		$auth->force_login(new stdClass);
+
+		$this->assertTrue($auth->logged_in(), 'No role: any session user, as before');
+		$this->assertTrue($auth->logged_in([]), 'Empty role array means no role check');
+		$this->assertFalse($auth->logged_in('login'), 'Role check needs a Model_User');
+
+		$auth->force_login(ORM::factory('User'));
+
+		$this->assertTrue($auth->logged_in(), 'No role: an unloaded user still counts, as before');
+		$this->assertFalse($auth->logged_in('login'), 'Role check needs a loaded user');
+	}
+
+	/**
 	 * With nobody logged in, every check fails, with or without a role.
 	 *
 	 * @test

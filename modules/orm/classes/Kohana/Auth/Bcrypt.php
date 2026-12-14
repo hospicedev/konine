@@ -77,25 +77,41 @@ class Kohana_Auth_Bcrypt extends Auth {
     }
 
     /**
-     * Checks if a session is active and, optionally, that the user holds the given role(s).
+     * Checks if a session is active and, optionally, that the user holds the
+     * given role(s). Works like [Auth_ORM::logged_in].
+     *
+     * Without a role (NULL, or an empty string or array) this behaves exactly
+     * like [Auth::logged_in]: any user in the session counts. With a role,
+     * the user must be a loaded Model_User that holds every requested role.
+     *
+     *     // Is anyone logged in?
+     *     $auth->logged_in();
+     *
+     *     // Is the user an admin?
+     *     $auth->logged_in('admin');
+     *
+     *     // Does the user hold both roles?
+     *     $auth->logged_in(['login', 'admin']);
      *
      * @param   mixed    $role Role name string, role ORM object, or array with role names
      * @return  boolean
      */
     public function logged_in($role = NULL)
     {
-        // Get the user from the session
+        if ( ! $role)
+        {
+            // No role requested: keep the behaviour inherited from Auth
+            return parent::logged_in();
+        }
+
+        // Get the user from the session (or an autologin cookie)
         $user = $this->get_user();
 
-        if ( ! $user)
-            return FALSE;
-
         if ( ! ($user instanceof Model_User) OR ! $user->loaded())
+        {
+            // Roles can only be checked for a loaded ORM user
             return FALSE;
-
-        // If no role was requested, no further checking is needed
-        if ( ! $role)
-            return TRUE;
+        }
 
         if (is_array($role))
         {
@@ -124,7 +140,6 @@ class Kohana_Auth_Bcrypt extends Auth {
 
         return $user->has('roles', $roles);
     }
-
 
     /**
      * Log a user out and remove any autologin cookies.
