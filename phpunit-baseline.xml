@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<files version="1">
+ <file path="system/tests/kohana/CoreTest.php">
+  <line number="273" hash="c430bb9b6c8a56f573a51f635c9991407c32be73">
+   <issue><![CDATA[Deprecation forwarded to PHPUnit]]></issue>
+  </line>
+ </file>
+</files>

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
-        bootstrap="modules/unittest/bootstrap.php"
+        bootstrap="phpunit-bootstrap.php"
         beStrictAboutOutputDuringTests="true"
+        displayDetailsOnTestsThatTriggerDeprecations="true"
+        failOnDeprecation="true"
         stopOnFailure="false"
         cacheDirectory=".phpunit.cache">
     <testsuite name="default">
@@ -22,7 +24,7 @@
         <junit outputFile="build/logs/junit.xml"/>
     </logging>
 
-    <source>
+    <source baseline="phpunit-baseline.xml">
         <include>
             <directory suffix=".php">./application/classes</directory>
             <directory suffix=".php">./modules/*/classes</directory>
