@@ -271,7 +271,7 @@ class Kohana_Database_PDO extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		return $this->_connection->quote($value);
+		return $this->_connection->quote((string) $value);
 	}
 
 } // End Database_PDO
