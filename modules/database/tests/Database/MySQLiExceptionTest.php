@@ -228,9 +228,11 @@ class Kohana_Database_MySQLiExceptionTest extends Unittest_TestCase {
 		finally
 		{
 			mysqli_report($previous_mode);
-			$connection = self::readAttribute($db, '_connection');
+			$property = new ReflectionProperty(Database::class, '_connection');
+			$connection = $property->getValue($db);
 			if ($connection instanceof mysqli)
 			{
+				$property->setValue($db, NULL);
 				$connection->close();
 			}
 		}
