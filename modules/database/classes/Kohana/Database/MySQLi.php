@@ -356,7 +356,7 @@ class Kohana_Database_MySQLi extends Database {
 				case 'float':
 					if (isset($length))
 					{
-						list($column['numeric_precision'], $column['numeric_scale']) = explode(',', $length);
+						list($column['numeric_precision'], $column['numeric_scale']) = array_pad(explode(',', $length), 2, NULL);
 					}
 				break;
 				case 'int':
