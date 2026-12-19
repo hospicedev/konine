@@ -12,7 +12,7 @@ Andrew Hutchings has created [kohana-modules](http://www.kohana-modules.com) whi
 
 ## Enabling modules
 
-Modules are enabled by calling [Kohana::modules] and passing an array of `'name' => 'path'`.  The name isn't important, but the path obviously is.  A module's path does not have to be in `MODPATH`, but usually is.  You can only call [Kohana::modules] once.
+Modules are enabled by calling [Kohana::modules] and passing an array of `'name' => 'path'`. A module's path is usually in `MODPATH`, but can point to another directory. Passing an array replaces the enabled module list. Set the intended order before loading classes that the modules override.
 
 	Kohana::modules(array(
 		'auth'       => MODPATH.'auth',       // Basic authentication
@@ -33,7 +33,18 @@ When a module is activated, if an `init.php` file exists in that module's direct
 
 ## How modules work
 
-A file in an enabled module is virtually the same as having that exact file in the same place in the application folder.  The main difference being that it can be overwritten by a file of the same name in a higher location (a module enabled after it, or the application folder) via the [Cascading Filesystem](files).  It also provides an easy way to organize and share your code.
+For class and view lookups, the [Cascading Filesystem](files) searches the application directory first, then the modules in the order passed to [Kohana::modules], and finally the system directory. The first matching file wins.
+
+### Overriding a class from another module
+
+If two modules provide the same class file, list the module that should take precedence first in `application/bootstrap.php`. For example:
+
+	Kohana::modules(array(
+		'konine-mssql' => MODPATH.'konine-mssql',
+		'database'     => MODPATH.'database',
+	));
+
+If both modules provide `classes/Database/Query/Builder/Select.php` and the application does not provide its own copy, Kohana loads the file from `konine-mssql`. Classes available only in `database` can still be loaded.
 
 ## Creating your own module
 
