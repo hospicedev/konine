@@ -9,6 +9,10 @@ Make sure you only whitelist the highest files in the cascading filesystem, else
 
 If you use the tests.php testsuite loader then it will only whitelist the highest files. see config/unittest.php for details on configuring the tests.php whitelist.
 
+## Module order
+
+The standard `modules/unittest/bootstrap.php` discovers modules in `MODPATH` and sorts them by directory name. If your tests need an override from one module to take precedence over a class in another, point the `bootstrap` attribute in `phpunit.xml` to your own test bootstrap. Initialise Kohana and pass the required module order to [Kohana::modules] before any overridden class is loaded. For example, put `konine-mssql` before `database`, as you would in the application bootstrap.
+
 ## Writing tests
 
 If you're writing a test for your application, place it in "application/tests".  Similarly, if you're writing a test for a module place it in modules/[modulefolder]/tests

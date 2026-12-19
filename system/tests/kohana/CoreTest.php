@@ -373,6 +373,15 @@ class Kohana_CoreTest extends Unittest_TestCase
 		$this->assertArrayHasKey('unittest', $modules);
 	}
 
+	public function test_unittest_bootstrap_registers_modules_in_name_order()
+	{
+		$module_names = array_keys(Kohana::modules());
+		$expected_names = $module_names;
+		sort($expected_names);
+
+		$this->assertSame($expected_names, $module_names);
+	}
+
 	/**
 	 * Tests Kohana::include_paths()
 	 *
