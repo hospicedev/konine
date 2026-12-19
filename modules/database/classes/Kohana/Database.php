@@ -425,8 +425,12 @@ abstract class Kohana_Database {
 	 * [stdClass] objects will be serialized using the `serialize` method.
 	 * All other objects will be converted using the `__toString` method.
 	 *
+	 * Finite floats are emitted as locale-independent numeric literals with
+	 * enough precision to round-trip, using scientific notation when needed.
+	 *
 	 * @param   mixed   $value  any value to quote
 	 * @return  string
+	 * @throws  Database_Exception  if a float cannot be quoted as a numeric literal
 	 * @uses    Database::escape
 	 */
 	public function quote($value)
@@ -477,8 +481,30 @@ abstract class Kohana_Database {
 		}
 		elseif (is_float($value))
 		{
-			// Convert to non-locale aware float to prevent possible commas
-			return sprintf('%F', $value);
+			if ( ! is_finite($value))
+			{
+				throw new Database_Exception('Cannot quote non-finite float :value.', [':value' => (string) $value]);
+			}
+
+			// Use PHP's shortest round-trip format without changing the application's setting.
+			$precision = ini_get('serialize_precision');
+			if ($precision !== '-1' AND ( ! function_exists('ini_set') OR ini_set('serialize_precision', '-1') === FALSE))
+			{
+				throw new Database_Exception('Unable to set serialize_precision for float quoting.');
+			}
+
+			try
+			{
+				// JSON uses a decimal point. Drop the redundant fraction and positive exponent sign.
+				return str_replace(['.0e', 'e+'], 'e', json_encode($value, JSON_THROW_ON_ERROR));
+			}
+			finally
+			{
+				if ($precision !== '-1')
+				{
+					ini_set('serialize_precision', $precision);
+				}
+			}
 		}
 
 		return $this->escape($value);
