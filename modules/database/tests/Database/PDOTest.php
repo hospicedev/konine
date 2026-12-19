@@ -164,6 +164,12 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 						->where('id', 'IN', DB::select('id')->from('people')->where('age', '>', 30));
 				},
 			],
+			[
+				'SELECT "name" AS "2" FROM "people" AS "3" WHERE "id" = 42 OR "id" = -42',
+				function () {
+					return DB::select(['name', 2])->from(['people', 3])->where('id', '=', 42)->or_where('id', '=', -42);
+				},
+			],
 		];
 	}
 
@@ -314,7 +320,8 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 			['NULL', NULL],
 			["'1'", TRUE],
 			["'0'", FALSE],
-			[42, 42],
+			['42', 42],
+			['-42', -42],
 			['1.500000', 1.5],
 			['COUNT("id")', DB::expr('COUNT("id")')],
 			["('a', 1, NULL)", ['a', 1, NULL]],
@@ -331,6 +338,18 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 	public function test_quote($expected, $value)
 	{
 		$this->assertSame($expected, $this->db->quote($value));
+	}
+
+	public function test_pdo_escape_quotes_integer_values()
+	{
+		$this->assertSame("'42'", $this->db->escape(42));
+		$this->assertSame("'-42'", $this->db->escape(-42));
+		$this->assertSame("'it''s'", $this->db->escape("it's"));
+	}
+
+	public function test_quote_identifier_preserves_numeric_alias()
+	{
+		$this->assertSame('"name" AS "2"', $this->db->quote_identifier(['name', 2]));
 	}
 
 	/**
