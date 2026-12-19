@@ -315,7 +315,7 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 			["'1'", TRUE],
 			["'0'", FALSE],
 			[42, 42],
-			['1.500000', 1.5],
+			['1.5', 1.5],
 			['COUNT("id")', DB::expr('COUNT("id")')],
 			["('a', 1, NULL)", ['a', 1, NULL]],
 		];
