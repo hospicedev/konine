@@ -161,7 +161,7 @@ class Kohana_Database_Query_Builder_Insert extends Database_Query_Builder {
 		else
 		{
 			// Add the sub-query
-			$query .= (string) $this->_values;
+			$query .= $this->_values->compile($db);
 		}
 
 		$this->_sql = $query;
