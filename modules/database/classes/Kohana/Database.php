@@ -488,7 +488,7 @@ abstract class Kohana_Database {
 
 			// Use PHP's shortest round-trip format without changing the application's setting.
 			$precision = ini_get('serialize_precision');
-			if ($precision !== '-1' AND ini_set('serialize_precision', '-1') === FALSE)
+			if ($precision !== '-1' AND ( ! function_exists('ini_set') OR ini_set('serialize_precision', '-1') === FALSE))
 			{
 				throw new Database_Exception('Unable to set serialize_precision for float quoting.');
 			}
