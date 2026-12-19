@@ -126,6 +126,7 @@ class Kohana_Database_Query_Builder_Update extends Database_Query_Builder_Where 
 
 		$this->_set   =
 		$this->_where = [];
+		$this->_order_by = [];
 
 		$this->_limit = NULL;
 

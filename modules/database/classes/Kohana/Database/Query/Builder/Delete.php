@@ -88,6 +88,8 @@ class Kohana_Database_Query_Builder_Delete extends Database_Query_Builder_Where 
 	{
 		$this->_table = NULL;
 		$this->_where = [];
+		$this->_order_by = [];
+		$this->_limit = NULL;
 
 		$this->_parameters = [];
 

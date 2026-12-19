@@ -148,6 +148,10 @@ class Kohana_Database_Query_Builder_Join extends Database_Query_Builder {
 		$this->_table = NULL;
 
 		$this->_on = [];
+		$this->_using = [];
+		$this->_parameters = [];
+
+		return $this;
 	}
 
 } // End Database_Query_Builder_Join
