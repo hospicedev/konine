@@ -72,7 +72,7 @@ class Kohana_Database_MySQLi extends Database {
 			// No connection exists
 			$this->_connection = NULL;
 
-			throw new Database_Exception(':error', [':error' => $e->getMessage()], $e->getCode());
+			throw new Database_Exception(':error', [':error' => $e->getMessage()], $e->getCode(), $e);
 		}
 
 		// \xFF is a better delimiter, but the PHP driver uses underscore
@@ -94,7 +94,7 @@ class Kohana_Database_MySQLi extends Database {
 				$variables[] = 'SESSION '.$var.' = '.$this->quote($val);
 			}
 
-			$this->_connection->query('SET '.implode(', ', $variables));
+			$this->_query_statement('SET '.implode(', ', $variables));
 		}
 	}
 
@@ -134,12 +134,19 @@ class Kohana_Database_MySQLi extends Database {
 		if (Database_MySQLi::$_set_names === TRUE)
 		{
 			// PHP is compiled against MySQL 4.x
-			$status = (bool) $this->_connection->query('SET NAMES '.$this->quote($charset));
+			$status = (bool) $this->_query_statement('SET NAMES '.$this->quote($charset));
 		}
 		else
 		{
 			// PHP is compiled against MySQL 5.x
-			$status = $this->_connection->set_charset($charset);
+			try
+			{
+				$status = $this->_connection->set_charset($charset);
+			}
+			catch (mysqli_sql_exception $e)
+			{
+				throw new Database_Exception(':error', [':error' => $e->getMessage()], $e->getCode(), $e);
+			}
 		}
 
 		if ($status === FALSE)
@@ -159,8 +166,18 @@ class Kohana_Database_MySQLi extends Database {
 			$benchmark = Profiler::start("Database ({$this->_instance})", $sql);
 		}
 
-		// Execute the query
-		if (($result = $this->_connection->query($sql)) === FALSE)
+		$exception = NULL;
+		try
+		{
+			$result = $this->_connection->query($sql);
+		}
+		catch (mysqli_sql_exception $e)
+		{
+			$result = FALSE;
+			$exception = $e;
+		}
+
+		if ($result === FALSE)
 		{
 			if (isset($benchmark))
 			{
@@ -169,9 +186,9 @@ class Kohana_Database_MySQLi extends Database {
 			}
 
 			throw new Database_Exception(':error [ :query ]', [
-				':error' => $this->_connection->error,
+				':error' => $exception?->getMessage() ?? $this->_connection->error,
 				':query' => $sql
-			], $this->_connection->errno);
+			], $exception?->getCode() ?? $this->_connection->errno, $exception);
 		}
 
 		if (isset($benchmark))
@@ -263,14 +280,14 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		if ($mode AND ! $this->_connection->query("SET TRANSACTION ISOLATION LEVEL $mode"))
+		if ($mode AND ! $this->_query_statement("SET TRANSACTION ISOLATION LEVEL $mode"))
 		{
 			throw new Database_Exception(':error', [
 				':error' => $this->_connection->error
 			], $this->_connection->errno);
 		}
 
-		return (bool) $this->_connection->query('START TRANSACTION');
+		return (bool) $this->_query_statement('START TRANSACTION');
 	}
 
 	/**
@@ -283,7 +300,7 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		return (bool) $this->_connection->query('COMMIT');
+		return (bool) $this->_query_statement('COMMIT');
 	}
 
 	/**
@@ -296,7 +313,19 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		return (bool) $this->_connection->query('ROLLBACK');
+		return (bool) $this->_query_statement('ROLLBACK');
+	}
+
+	private function _query_statement($sql)
+	{
+		try
+		{
+			return $this->_connection->query($sql);
+		}
+		catch (mysqli_sql_exception $e)
+		{
+			throw new Database_Exception(':error', [':error' => $e->getMessage()], $e->getCode(), $e);
+		}
 	}
 
 	public function list_tables($like = NULL)
@@ -409,7 +438,17 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		if (($value = $this->_connection->real_escape_string( (string) $value)) === FALSE)
+		$value = (string) $value;
+		try
+		{
+			$value = $this->_connection->real_escape_string($value);
+		}
+		catch (mysqli_sql_exception $e)
+		{
+			throw new Database_Exception(':error', [':error' => $e->getMessage()], $e->getCode(), $e);
+		}
+
+		if ($value === FALSE)
 		{
 			throw new Database_Exception(':error', [
 				':error' => $this->_connection->error,
