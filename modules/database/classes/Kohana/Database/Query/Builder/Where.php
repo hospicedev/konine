@@ -169,10 +169,11 @@ abstract class Kohana_Database_Query_Builder_Where extends Database_Query_Builde
 	 *
 	 * @param   integer  $number  maximum results to return or NULL to reset
 	 * @return  $this
+	 * @throws  Kohana_Exception  if the value is invalid and Database_Query_Builder::$strict_limits is enabled
 	 */
 	public function limit($number)
 	{
-		$this->_limit = ($number === NULL) ? NULL : (int) $number;
+		$this->_limit = $this->_limit_value($number, 'limit');
 
 		return $this;
 	}

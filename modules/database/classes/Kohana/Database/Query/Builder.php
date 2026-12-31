@@ -11,6 +11,71 @@
 abstract class Kohana_Database_Query_Builder extends Database_Query {
 
 	/**
+	 * Reject invalid limit() and offset() values instead of casting them.
+	 *
+	 * When FALSE (the default), values are cast to integers, so FALSE, '' and
+	 * 'abc' all become 0. When TRUE, only NULL and whole numbers from 0 to
+	 * PHP_INT_MAX are accepted, and anything else throws a Kohana_Exception.
+	 *
+	 * @var  boolean  Validate limit() and offset() values
+	 */
+	public static $strict_limits = FALSE;
+
+	/**
+	 * Converts a limit() or offset() value to an integer, validating it first
+	 * if Database_Query_Builder::$strict_limits is enabled.
+	 *
+	 * @param   mixed   $number  value to convert, or NULL to reset
+	 * @param   string  $method  method name, used in the error message
+	 * @return  integer|NULL
+	 * @throws  Kohana_Exception  if strict limits are enabled and the value is invalid
+	 */
+	protected function _limit_value($number, $method)
+	{
+		if ($number === NULL)
+			return NULL;
+
+		if (Database_Query_Builder::$strict_limits AND ! $this->_is_valid_limit($number))
+		{
+			throw new Kohana_Exception(':method() expects NULL or a whole number from 0 to PHP_INT_MAX, invalid :type given', [
+				':method' => $method,
+				':type'   => get_debug_type($number),
+			]);
+		}
+
+		return (int) $number;
+	}
+
+	/**
+	 * Checks for a whole number from 0 to PHP_INT_MAX: an integer, a string of
+	 * decimal digits, or a whole float such as the result of floor() or ceil().
+	 *
+	 * @param   mixed  $number  value to check
+	 * @return  boolean
+	 */
+	private function _is_valid_limit($number)
+	{
+		if (is_int($number))
+			return $number >= 0;
+
+		if (is_float($number))
+		{
+			// On 64-bit PHP, PHP_INT_MAX rounds up when converted to a float, so it
+			// is excluded.
+			// NAN fails every comparison.
+			return $number >= 0 AND $number < (float) PHP_INT_MAX AND floor($number) === $number;
+		}
+
+		if ( ! is_string($number) OR ! preg_match('/\A[0-9]+\z/', $number))
+			return FALSE;
+
+		// Leading zeros are allowed, but filter_var() rejects them
+		$digits = ltrim($number, '0');
+
+		return $digits === '' OR filter_var($digits, FILTER_VALIDATE_INT) !== FALSE;
+	}
+
+	/**
 	 * Compiles an array of JOIN statements into an SQL partial.
 	 *
 	 * @param   object  $db     Database instance
