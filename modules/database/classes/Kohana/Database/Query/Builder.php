@@ -60,7 +60,8 @@ abstract class Kohana_Database_Query_Builder extends Database_Query {
 
 		if (is_float($number))
 		{
-			// PHP_INT_MAX rounds up when converted to a float, so it is excluded.
+			// On 64-bit PHP, PHP_INT_MAX rounds up when converted to a float, so it
+			// is excluded.
 			// NAN fails every comparison.
 			return $number >= 0 AND $number < (float) PHP_INT_MAX AND floor($number) === $number;
 		}

@@ -122,6 +122,48 @@ class Kohana_ORMDatabaseTest extends Unittest_TestCase
 
 	/**
 	 * @test
+	 * @covers ORM::limit
+	 * @covers ORM::find_all
+	 * @covers ORM::reset
+	 */
+	public function test_strict_limits_reject_invalid_limit_when_query_is_built()
+	{
+		$this->setEnvironment(['Database_Query_Builder::$strict_limits' => TRUE]);
+
+		// The limit is only queued here, so nothing is thrown yet
+		$posts = ORM::factory('ORMTest_Post')->limit(FALSE);
+
+		try
+		{
+			$posts->find_all();
+			$this->fail('An invalid limit should be rejected.');
+		}
+		catch (Kohana_Exception $e)
+		{
+			$this->assertStringStartsWith('limit() expects', $e->getMessage());
+		}
+
+		// The model can be used again after a reset
+		$this->assertCount(3, $posts->reset()->find_all());
+	}
+
+	/**
+	 * @test
+	 * @covers ORM::limit
+	 * @covers ORM::offset
+	 * @covers ORM::find_all
+	 */
+	public function test_strict_limits_accept_maximum_limit_with_offset()
+	{
+		$this->setEnvironment(['Database_Query_Builder::$strict_limits' => TRUE]);
+
+		$posts = ORM::factory('ORMTest_Post')->limit(PHP_INT_MAX)->offset(1)->find_all();
+
+		$this->assertCount(2, $posts);
+	}
+
+	/**
+	 * @test
 	 * @covers ORM::where
 	 * @covers ORM::order_by
 	 * @covers ORM::find_all

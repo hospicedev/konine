@@ -76,11 +76,13 @@ By default, values are cast to integers, so mistakes such as `limit(FALSE)` or `
 
     Database_Query_Builder::$strict_limits = TRUE;
 
-`limit()` and `offset()` then accept only `NULL`, whole numbers from 0 to `PHP_INT_MAX`, and strings containing only the digits 0-9. Whole floats such as `5.0` are accepted, because `floor()` and `ceil()` return floats.
+`limit()` and `offset()` then accept only `NULL` and whole numbers from 0 to `PHP_INT_MAX`, including as strings containing only the digits 0-9. Whole floats such as `5.0` are accepted, because `floor()` and `ceil()` return floats.
 
-The setting applies to the whole application, including modules, and to `UPDATE` and `DELETE` queries. With [ORM], the exception is thrown when the query is built, for example by `find_all()`, rather than when `limit()` is called.
+The setting applies to the whole application, including modules, and to `UPDATE` and `DELETE` queries. With [ORM], the exception is thrown when the query is built, for example by `find_all()`, rather than when `limit()` is called. If you catch it and want to reuse the model, call `reset()` first.
 
-[!!] Strict limits also reject negative numbers, including `limit(-1)`, which SQLite treats as no limit. Use `limit(NULL)` instead. Validate request values such as `?limit=abc` before passing them to the query builder, or they will cause an exception.
+[!!] Strict limits also reject negative numbers, including `limit(-1)`, which SQLite treats as no limit. Use `limit(NULL)` instead, or `limit(PHP_INT_MAX)` if the query also has an offset.
+
+[!!] Strict limits don't replace validating request values. A value such as `?limit=abc` causes an exception, while `NULL` still means no limit and large numbers are accepted.
 
 ### Select - ORDER BY
 
