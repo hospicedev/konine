@@ -133,6 +133,19 @@ If you see failures on an unmodified checkout, please open a [GitHub issue](http
 
 Note: a few tests only pass on Linux systems.
 
+The MySQLi integration tests are skipped unless a database is configured. To run them, start a disposable MariaDB server and point the tests at it:
+
+```bash
+docker run --rm -d --name konine-test-db -p 127.0.0.1:33306:3306 \
+  -e MARIADB_ROOT_PASSWORD=konine_test mariadb:11.8
+
+# Once the server is ready
+KONINE_TEST_MYSQLI_PORT=33306 KONINE_TEST_MYSQLI_PASSWORD=konine_test \
+  vendor/bin/phpunit --filter MySQLi modules/database/tests
+
+docker stop konine-test-db
+```
+
 ---
 
 ## Upstream Reference

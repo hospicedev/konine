@@ -123,6 +123,21 @@ class Kohana_Database_Result_CachedTest extends Unittest_TestCase
 	}
 
 	/**
+	 * @test
+	 * @covers Database_Result_Cached::__construct
+	 */
+	public function test_preserves_object_constructor_parameters()
+	{
+		$row = (object) $this->rows[0];
+		$params = ['example', 42];
+		$result = new Database_Result_Cached([$row], 'SELECT * FROM test', stdClass::class, $params);
+		$object_params = new ReflectionProperty(Database_Result::class, '_object_params');
+
+		$this->assertSame($params, $object_params->getValue($result));
+		$this->assertSame($row, $result->current());
+	}
+
+	/**
 	 * Cached results exist so they can be serialized into a cache.
 	 *
 	 * @test
