@@ -10,9 +10,9 @@
  */
 class Kohana_Database_Result_Cached extends Database_Result {
 
-	public function __construct(array $result, $sql, $as_object = NULL)
+	public function __construct(array $result, $sql, $as_object = NULL, ?array $params = NULL)
 	{
-		parent::__construct($result, $sql, $as_object);
+		parent::__construct($result, $sql, $as_object, $params);
 
 		// Find the number of rows in the result
 		$this->_total_rows = count($result);

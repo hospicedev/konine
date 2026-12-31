@@ -477,34 +477,22 @@ abstract class Kohana_Database {
 		}
 		elseif (is_int($value))
 		{
-			return (int) $value;
+			return (string) $value;
 		}
 		elseif (is_float($value))
 		{
 			if ( ! is_finite($value))
 			{
-				throw new Database_Exception('Cannot quote non-finite float :value.', [':value' => (string) $value]);
+				throw new Database_Exception('Cannot quote non-finite float :value.', [
+					':value' => is_nan($value) ? 'NAN' : (string) $value,
+				]);
 			}
 
-			// Use PHP's shortest round-trip format without changing the application's setting.
-			$precision = ini_get('serialize_precision');
-			if ($precision !== '-1' AND ( ! function_exists('ini_set') OR ini_set('serialize_precision', '-1') === FALSE))
-			{
-				throw new Database_Exception('Unable to set serialize_precision for float quoting.');
-			}
+			// Use the shortest round-trip representation with a locale-independent decimal point.
+			$literal = sprintf('%.*H', -1, $value);
 
-			try
-			{
-				// JSON uses a decimal point. Drop the redundant fraction and positive exponent sign.
-				return str_replace(['.0e', 'e+'], 'e', json_encode($value, JSON_THROW_ON_ERROR));
-			}
-			finally
-			{
-				if ($precision !== '-1')
-				{
-					ini_set('serialize_precision', $precision);
-				}
-			}
+			// Keep whole floats distinct from integers for operations such as SQLite division.
+			return preg_match('/^-?[0-9]+$/', $literal) ? $literal.'.0' : $literal;
 		}
 
 		return $this->escape($value);
@@ -537,7 +525,7 @@ abstract class Kohana_Database {
 		if (is_array($column))
 		{
 			list($column, $alias) = $column;
-			$alias = str_replace($this->_identifier, $escaped_identifier, $alias);
+			$alias = str_replace($this->_identifier, $escaped_identifier, (string) $alias);
 		}
 
 		if ($column instanceof Database_Query)
@@ -622,7 +610,7 @@ abstract class Kohana_Database {
 		if (is_array($table))
 		{
 			list($table, $alias) = $table;
-			$alias = str_replace($this->_identifier, $escaped_identifier, $alias);
+			$alias = str_replace($this->_identifier, $escaped_identifier, (string) $alias);
 		}
 
 		if ($table instanceof Database_Query)
@@ -698,7 +686,7 @@ abstract class Kohana_Database {
 		if (is_array($value))
 		{
 			list($value, $alias) = $value;
-			$alias = str_replace($this->_identifier, $escaped_identifier, $alias);
+			$alias = str_replace($this->_identifier, $escaped_identifier, (string) $alias);
 		}
 
 		if ($value instanceof Database_Query)

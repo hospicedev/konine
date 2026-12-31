@@ -134,6 +134,8 @@ foreach ($modules_iterator as $module)
 	}
 }
 
+ksort($modules);
+
 Kohana::modules($modules);
 
 unset($modules_iterator, $modules, $module);
