@@ -100,6 +100,31 @@ class Kohana_Database_MySQLiCleanupTest extends Unittest_TestCase {
 		$this->assertArrayNotHasKey(self::INSTANCE, Database::$instances);
 	}
 
+	public function test_destroying_old_connection_keeps_replacement_registered()
+	{
+		unset(Database::$instances[self::INSTANCE]);
+		$this->db = Database::instance(self::INSTANCE, $this->config);
+
+		$this->assertSame($this->db, Database::instance(self::INSTANCE, $this->config));
+	}
+
+	public function test_disconnect_after_failed_connection_with_reporting_off()
+	{
+		$this->db->disconnect();
+		mysqli_report(MYSQLI_REPORT_OFF);
+		$this->config['connection']['database'] = 'konine_missing_'.bin2hex(random_bytes(8));
+		$this->db = Database::instance(self::INSTANCE, $this->config);
+		// Suppress the expected connection warning so Kohana does not convert it to an exception.
+		@$this->db->connect();
+
+		$connection = self::readAttribute($this->db, '_connection');
+		$this->assertNotSame(0, $connection->connect_errno);
+		$this->assertTrue($this->db->disconnect());
+		$this->assertNull(self::readAttribute($this->db, '_connection'));
+		$this->assertArrayNotHasKey(self::INSTANCE, Database::$instances);
+		$this->assertTrue($this->db->disconnect());
+	}
+
 	public function test_reuse_after_disconnect_requires_a_fresh_instance()
 	{
 		$old = $this->db;
