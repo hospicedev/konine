@@ -6,12 +6,13 @@ Security fixes are Konine's first priority, alongside PHP compatibility and stab
 
 | Version | PHP | Security fixes |
 |---------|-----|----------------|
-| 3.4.x   | 8.4 | :white_check_mark: Yes |
+| 3.5.x   | 8.4, 8.5 | :white_check_mark: Yes |
+| 3.4.x   | 8.4 | :white_check_mark: Yes, until 31 December 2028 |
 | < 3.4 (Kohana, Koseven) | — | :x: No (upstream projects are end-of-life) |
 
-Security fixes are released as patch versions (e.g. 3.4.1) of the supported minor versions.
+Security fixes are released as patch versions (e.g. 3.5.1) of the supported minor versions.
 
-When a new minor version is released (e.g. 3.5.0):
+When a new minor version is released (e.g. 3.6.0):
 
 - the newest minor version receives all security and bug fixes;
 - each older minor version keeps receiving **security fixes** from its maintenance branch until upstream PHP security support ends for the PHP version it targets (for 3.4.x on PHP 8.4: 31 December 2028), even after newer minor versions are released.

@@ -16,7 +16,7 @@ Stability is the priority: **all enhancements and new features must be built in 
 
 ## Version Plan
 
-### 3.4.x — PHP 8.4 Compatibility (Current)
+### 3.4.x — PHP 8.4 Compatibility (Security Fixes)
 
 Branched from Koseven 3.3.10. The primary goal is to ensure the framework runs cleanly on PHP 8.1–8.4.
 
@@ -25,14 +25,16 @@ Branched from Koseven 3.3.10. The primary goal is to ensure the framework runs c
 - Upgrade dev dependencies (PHPUnit, etc.) for PHP 8.x compatibility
 - Security patches as needed
 
-**Patch versions** (3.4.1, 3.4.2, ...) are released for security fixes and bug fixes. Once 3.5 development begins on `master`, they're released from the `3.4.x` maintenance branch, with fixes backported from `master` (see [Branches and Releases](CONTRIBUTING.md#branches-and-releases)).
+Now that 3.5.0 is released, 3.4.x receives security fixes until 31 December 2028 (see the [security policy](SECURITY.md)). They're released as patch versions from the `3.4.x` maintenance branch, with fixes backported from `master` (see [Branches and Releases](CONTRIBUTING.md#branches-and-releases)).
 
-### 3.5.x — PHP 8.5 Support (In Development)
+### 3.5.x — PHP 8.5 Support (Current)
 
 Adds PHP 8.5 support while keeping PHP 8.4 as the minimum. Tracked in [#17](https://github.com/hospicedev/konine/issues/17).
 
 - Fix PHP 8.5 deprecations without breaking PHP 8.4
 - Update CI matrix to PHP 8.4 and 8.5
+
+**Patch versions** (3.5.1, 3.5.2, ...) are released for security fixes and bug fixes.
 
 ### Future Minor Versions
 
