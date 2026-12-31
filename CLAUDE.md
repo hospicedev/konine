@@ -188,6 +188,8 @@ vendor/bin/phpunit
 
 Some tests require memcached (port 11211) and redis (port 6379) services running locally.
 
+The MySQLi integration tests need a MySQL or MariaDB server on `127.0.0.1` and are skipped unless `KONINE_TEST_MYSQLI_PORT` is set. Set `KONINE_TEST_MYSQLI_PASSWORD` too, and `KONINE_TEST_MYSQLI_USER` if the user isn't `root`. Use a disposable test server, never one holding real data. CI runs them against MariaDB 11.8.
+
 ### Test Results (v3.4.3)
 
 ```

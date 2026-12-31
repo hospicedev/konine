@@ -15,6 +15,18 @@ jobs:
         ports:
           - 6379:6379
         options: --entrypoint redis-server
+      mariadb:
+        image: mariadb:11.8
+        env:
+          # Throwaway password for a temporary container, not a secret
+          MARIADB_ROOT_PASSWORD: konine_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     strategy:
       fail-fast: false
       matrix:
@@ -25,6 +37,8 @@ jobs:
 
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      KONINE_TEST_MYSQLI_PORT: 3306
+      KONINE_TEST_MYSQLI_PASSWORD: konine_test
 
     steps:
       - name: Checkout code
@@ -34,13 +48,18 @@ jobs:
         uses: shivammathur/setup-php@7c071dfe9dc99bdf297fa79cb49ea005b9fcadbc # 2.37.1
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, gd, redis, memcache, http, apcu
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, mysqli, gd, redis, memcache, http, apcu
           ini-values: apc.enabled=1, apc.enable_cli=1
           tools: composer:v2
           coverage: pcov
 
       - name: Install dependencies
         run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
+
+      # These tests skip themselves when no database is configured, so fail on
+      # skipped tests here to keep a broken setup from going unnoticed
+      - name: Check that no MySQLi tests are skipped
+        run: vendor/bin/phpunit --filter MySQLi --fail-on-skipped --fail-on-empty-test-suite modules/database/tests
 
       - name: Execute tests
         run: vendor/bin/phpunit --coverage-clover coverage.xml
