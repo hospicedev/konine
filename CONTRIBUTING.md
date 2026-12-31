@@ -87,7 +87,10 @@ The minor-level PR is then merged to `master`, which from that point on is the n
 Once a maintenance branch exists:
 
 1. Bug fixes, security fixes and CI fixes are merged to `master` first, as usual.
-2. If the fix should also ship in a patch release, it is backported to the maintenance branch in a separate PR, using `git cherry-pick -x` so the original commit is recorded:
+2. What is backported depends on whether the next minor version has been released:
+   - **Before it's released** (e.g. to `3.4.x` while 3.5.0 is in development), bug, security and CI fixes can be backported.
+   - **After it's released**, only security fixes are backported, plus any CI fixes needed to release them. See the [security policy](SECURITY.md) for how long each version is supported.
+3. If the fix should also ship in a patch release, it is backported to the maintenance branch in a separate PR, using `git cherry-pick -x` so the original commit is recorded:
 
    ```bash
    git checkout -b backport/3.4.x/issue-16 origin/3.4.x
@@ -96,7 +99,7 @@ Once a maintenance branch exists:
    ```
 
    Open the PR against `3.4.x`, and reference both the issue and the original PR.
-3. New features, enhancements and deprecations are **not** backported.
+4. New features, enhancements and deprecations are **not** backported.
 
 Security fixes may be prepared privately (for example in a GitHub Security Advisory temporary private fork) so that they're published to `master` and the maintenance branch at the same time. They still go through reviewed PRs, including the mandatory security review. Patch tags for both branches are then cut together.
 
@@ -104,7 +107,7 @@ Security fixes may be prepared privately (for example in a GitHub Security Advis
 
 Tag names are prefixed with `v` (e.g. `v3.4.1`).
 
-- **Patch releases** (`v3.4.2`) are tagged from the maintenance branch (`3.4.x`), or from `master` if no maintenance branch exists yet.
+- **Patch releases** (`v3.4.2`) are tagged from that minor version's maintenance branch (`3.4.x`), or from `master` if it doesn't have one yet.
 - **Minor releases** (`v3.5.0`) are tagged from `master`.
 
 ---

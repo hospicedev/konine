@@ -34,7 +34,7 @@ see how your change affects other areas of the code, etc.
 
 <!--- PRs target `master` first. Backport PRs (cherry-picks of fixes already merged to `master`) target the maintenance branch, e.g. `3.4.x`. -->
 
-- [ ] This fix should also be backported to the current maintenance branch (bug, security or CI fixes only)
+- [ ] This fix should also be backported to a maintenance branch (see [Backporting fixes](https://github.com/hospicedev/konine/blob/master/CONTRIBUTING.md#backporting-fixes) for what qualifies)
 - [ ] This is a backport PR (target is a maintenance branch; link the original PR)
 
 ### Checklist

@@ -116,7 +116,7 @@ Do NOT make speculative feature additions, large refactors for style, or pattern
 
 ### Backports
 
-Once a maintenance branch exists, bug, security and CI fixes land on `master` first. They're then backported with `git cherry-pick -x` in a separate PR against the maintenance branch, referencing the issue and the original PR. Features, enhancements and deprecations are never backported. Full procedure: `CONTRIBUTING.md` > Branches and Releases.
+Once a maintenance branch exists, bug, security and CI fixes land on `master` first. They're then backported with `git cherry-pick -x` in a separate PR against the maintenance branch, referencing the issue and the original PR. Once the next minor version is released, only security fixes are backported to the older branch, plus any CI fixes needed to release them. This applies to `3.4.x` now that 3.5.0 is out. Features, enhancements and deprecations are never backported. Full procedure: `CONTRIBUTING.md` > Branches and Releases.
 
 ### Default Remote
 
@@ -155,7 +155,7 @@ A security review is **required** before any pull request is opened -- no PR may
 Semantic versioning from 3.4.0 onward:
 - **3.4.x** -- PHP 8.4 compatibility release (security fixes only, until 31 December 2028)
 - **3.5.x** -- PHP 8.5 support, minimum stays PHP 8.4 (current)
-- **Patch versions** (3.4.1, 3.4.2) -- security fixes, bug fixes. Tagged from `3.4.x` if it exists, otherwise from `master`
+- **Patch versions** (3.4.1, 3.4.2) -- security fixes, bug fixes. Tagged from that minor version's maintenance branch if it exists, otherwise from `master`
 - **Minor versions** (3.5.0) -- requested enhancements, new features, deprecations, or further PHP compatibility work. Tagged from `master`
 
 ### Commit Messages
