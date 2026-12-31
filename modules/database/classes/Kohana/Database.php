@@ -429,8 +429,12 @@ abstract class Kohana_Database {
 	 * [stdClass] objects will be serialized using the `serialize` method.
 	 * All other objects will be converted using the `__toString` method.
 	 *
+	 * Finite floats are emitted as locale-independent numeric literals with
+	 * enough precision to round-trip, using scientific notation when needed.
+	 *
 	 * @param   mixed   $value  any value to quote
 	 * @return  string
+	 * @throws  Database_Exception  if a float cannot be quoted as a numeric literal
 	 * @uses    Database::escape
 	 */
 	public function quote($value)
@@ -481,8 +485,18 @@ abstract class Kohana_Database {
 		}
 		elseif (is_float($value))
 		{
-			// Convert to non-locale aware float to prevent possible commas
-			return sprintf('%F', $value);
+			if ( ! is_finite($value))
+			{
+				throw new Database_Exception('Cannot quote non-finite float :value.', [
+					':value' => is_nan($value) ? 'NAN' : (string) $value,
+				]);
+			}
+
+			// Use the shortest round-trip representation with a locale-independent decimal point.
+			$literal = sprintf('%.*H', -1, $value);
+
+			// Keep whole floats distinct from integers for operations such as SQLite division.
+			return preg_match('/^-?[0-9]+$/', $literal) ? $literal.'.0' : $literal;
 		}
 
 		return $this->escape($value);

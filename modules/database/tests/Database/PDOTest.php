@@ -322,7 +322,10 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 			["'0'", FALSE],
 			['42', 42],
 			['-42', -42],
-			['1.500000', 1.5],
+			['1.5', 1.5],
+			['5.0', 5.0],
+			['-5.0', -5.0],
+			['0.0', 0.0],
 			['COUNT("id")', DB::expr('COUNT("id")')],
 			["('a', 1, NULL)", ['a', 1, NULL]],
 		];
@@ -338,6 +341,15 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 	public function test_quote($expected, $value)
 	{
 		$this->assertSame($expected, $this->db->quote($value));
+	}
+
+	public function test_whole_float_preserves_fractional_division_in_sqlite()
+	{
+		$result = DB::query(Database::SELECT, 'SELECT :value / 2 AS quotient')
+			->param(':value', 5.0)
+			->execute($this->db);
+
+		$this->assertSame(2.5, $result->get('quotient'));
 	}
 
 	public function test_pdo_escape_quotes_integer_values()
