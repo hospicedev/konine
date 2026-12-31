@@ -16,8 +16,8 @@
 class Kohana_Core {
 
 	// Release version and codename
-	const VERSION  = '3.4.1';
-	const CODENAME = 'PHP84X';
+	const VERSION  = '3.5.0';
+	const CODENAME = 'PHP85X';
 
 	// Common environment type constants for consistency and convenience
 	const PRODUCTION  = 10;

@@ -11,9 +11,9 @@ Koseven was archived on 2026-04-14. Konine is an **actively maintained** continu
 - **GitHub:** https://github.com/hospicedev/konine
 - **Website:** https://konine.dev
 - **PHP version:** >=8.4 (tested on 8.4 and 8.5)
-- **Current version:** 3.4.3 (released 2026-12-31, tagged `v3.4.3`)
+- **Current version:** 3.5.0 (released 2026-12-31, tagged `v3.5.0`)
 - **License:** BSD-3-Clause
-- **Lineage:** Kohana 3.3.x -> Koseven 3.3.x -> Konine 3.4.x
+- **Lineage:** Kohana 3.3.x -> Koseven 3.3.x -> Konine 3.4.x -> Konine 3.5.x
 
 ## Common Commands
 
@@ -153,8 +153,8 @@ A security review is **required** before any pull request is opened -- no PR may
 ### Versioning
 
 Semantic versioning from 3.4.0 onward:
-- **3.4.x** -- PHP 8.4 compatibility release (current)
-- **3.5.x** -- PHP 8.5 support, minimum stays PHP 8.4 (in development, #17)
+- **3.4.x** -- PHP 8.4 compatibility release (security fixes only, until 31 December 2028)
+- **3.5.x** -- PHP 8.5 support, minimum stays PHP 8.4 (current)
 - **Patch versions** (3.4.1, 3.4.2) -- security fixes, bug fixes. Tagged from `3.4.x` if it exists, otherwise from `master`
 - **Minor versions** (3.5.0) -- requested enhancements, new features, deprecations, or further PHP compatibility work. Tagged from `master`
 
@@ -190,11 +190,11 @@ Some tests require memcached (port 11211) and redis (port 6379) services running
 
 The MySQLi integration tests need a MySQL or MariaDB server on `127.0.0.1` and are skipped unless `KONINE_TEST_MYSQLI_PORT` is set. Set `KONINE_TEST_MYSQLI_PASSWORD` too, and `KONINE_TEST_MYSQLI_USER` if the user isn't `root`. Use a disposable test server, never one holding real data. CI runs them against MariaDB 11.8.
 
-### Test Results (v3.4.3)
+### Test Results (v3.5.0)
 
 ```
-PHPUnit 10.5.x / PHP 8.4
-Tests: 1554, Assertions: 3347, Skipped: 42
+PHPUnit 10.5.x / PHP 8.4 and 8.5
+Tests: 1816, Assertions: 4057, Skipped: 19
 Errors: 0, Failures: 0, Warnings: 0
 ```
 

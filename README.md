@@ -103,9 +103,9 @@ If you have an existing project on Koseven or Kohana, you can pull Konine's chan
 # Add Konine as a remote
 git remote add konine https://github.com/hospicedev/konine.git
 
-# Fetch a release tag (replace v3.4.3 with the latest release). Fetching
+# Fetch a release tag (replace v3.5.0 with the latest release). Fetching
 # the single tag into FETCH_HEAD avoids clashing with your own tags.
-git fetch konine --no-tags refs/tags/v3.4.3
+git fetch konine --no-tags refs/tags/v3.5.0
 
 # Merge into your current branch
 git merge FETCH_HEAD --allow-unrelated-histories
@@ -116,15 +116,15 @@ Resolve any merge conflicts — in general, keep your application code and favou
 To pull future releases once the remote is set up, merge a release tag:
 
 ```bash
-# Replace v3.4.3 with the release you want. Fetching the single tag into
+# Replace v3.5.0 with the release you want. Fetching the single tag into
 # FETCH_HEAD avoids clashing with your application's own tags.
-git fetch konine --no-tags refs/tags/v3.4.3
+git fetch konine --no-tags refs/tags/v3.5.0
 git merge FETCH_HEAD
 ```
 
 Release tags are the recommended way to update. `master` holds work for the next release and may include unreleased minor-version changes. To follow every patch for your current minor version between releases, merge its maintenance branch instead, once one exists (`git fetch konine --no-tags 3.4.x` then `git merge FETCH_HEAD`). See [Branches and Releases](CONTRIBUTING.md#branches-and-releases).
 
-See the [upgrading guide](https://konine.dev/documentation/kohana/upgrading-from-kohana) for a full list of breaking changes introduced in 3.4.x.
+See the [upgrading guide](https://konine.dev/documentation/kohana/upgrading-from-kohana) for a full list of breaking changes introduced in 3.4.x. When updating from 3.4.x to 3.5.x, check the behaviour changes in the [3.5.0 release notes](https://github.com/hospicedev/konine/releases/tag/v3.5.0).
 
 ---
 
@@ -138,8 +138,8 @@ See the [documentation](https://konine.dev/documentation) for full setup instruc
 
 | Version | PHP Target | Status |
 |---------|-----------|--------|
-| 3.5.x   | PHP 8.4, 8.5 | In development |
-| 3.4.x   | PHP 8.4   | Actively maintained |
+| 3.5.x   | PHP 8.4, 8.5 | Current release, actively maintained |
+| 3.4.x   | PHP 8.4   | Security fixes until 31 December 2028 |
 
 Semantic versioning from 3.4.0 onward:
 - **Patch versions** (3.4.1, 3.4.2, ...) — security fixes and bug fixes
