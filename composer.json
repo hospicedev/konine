@@ -1,6 +1,6 @@
 {
   "name": "hospicedev/konine",
-  "description": "Konine — PHP 8.4+ HMVC framework. End-of-life maintenance fork of Koseven/Kohana.",
+  "description": "Konine — an actively maintained PHP 8.4+ HMVC framework. Successor to Koseven and Kohana.",
   "license": "BSD-3-Clause",
   "keywords": [
     "kohana",

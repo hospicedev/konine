@@ -2,11 +2,11 @@
 
 Konine is an open source, [object oriented](http://en.wikipedia.org/wiki/Object-oriented_programming) [HMVC](http://en.wikipedia.org/wiki/Model–view–controller "Model View Controller") [web framework](http://en.wikipedia.org/wiki/Web_application_framework) built using PHP 8.4+. It is the successor to Koseven, which was the successor to Kohana, which grew from the CodeIgniter tradition.
 
-Konine exists in **maintenance mode** — providing PHP 8.x compatibility, security fixes, and bug fixes for existing applications. No new features are planned.
+Konine is **actively maintained**. Stability for existing applications comes first: PHP compatibility, security patches and bug fixes. It also accepts feature requests, and new features are built in a backwards-compatible way.
 
 [!!] Konine is licensed under a [BSD license](https://github.com/hospicedev/konine/blob/HEAD/LICENSE.md), so you can legally use it for any kind of open source, commercial, or personal project.
 
-> **Starting a new project?** [CodeIgniter](https://codeigniter.com/) is a far more active lightweight PHP HMVC framework and a much better choice for new development.
+> **Starting a new project?** Konine is a reasonable choice if you want the Kohana tradition of strict OOP, HMVC and transparent extension. [CodeIgniter](https://codeigniter.com/) shares much of the same spirit and has a larger community, so it's worth a look too.
 
 ## What makes Konine great?
 
