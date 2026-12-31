@@ -171,7 +171,11 @@ abstract class Kohana_Database {
 	 */
 	public function disconnect()
 	{
-		unset(Database::$instances[$this->_instance]);
+		// A newer instance may have been registered under the same name.
+		if ((Database::$instances[$this->_instance] ?? NULL) === $this)
+		{
+			unset(Database::$instances[$this->_instance]);
+		}
 
 		return TRUE;
 	}

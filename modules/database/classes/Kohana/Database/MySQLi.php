@@ -100,30 +100,30 @@ class Kohana_Database_MySQLi extends Database {
 
 	public function disconnect()
 	{
+		if ( ! ($this->_connection instanceof mysqli))
+		{
+			return TRUE;
+		}
+
 		try
 		{
-			// Database is assumed disconnected
-			$status = TRUE;
-
-			if (is_resource($this->_connection))
+			if ( ! $this->_connection->close())
 			{
-				if ($status = $this->_connection->close())
-				{
-					// Clear the connection
-					$this->_connection = NULL;
-
-					// Clear the instance
-					parent::disconnect();
-				}
+				return FALSE;
 			}
 		}
 		catch (Exception $e)
 		{
-			// Database is probably not disconnected
-			$status = ! is_resource($this->_connection);
+			return FALSE;
+		}
+		catch (Error $e)
+		{
+			// The handle was never opened or is already closed.
 		}
 
-		return $status;
+		$this->_connection = NULL;
+
+		return parent::disconnect();
 	}
 
 	public function set_charset($charset)
