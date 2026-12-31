@@ -306,10 +306,11 @@ class Kohana_Database_Query_Builder_Select extends Database_Query_Builder_Where 
 	 *
 	 * @param   integer   $number  starting result number or NULL to reset
 	 * @return  $this
+	 * @throws  Kohana_Exception  if the value is invalid and Database_Query_Builder::$strict_limits is enabled
 	 */
 	public function offset($number)
 	{
-		$this->_offset = ($number === NULL) ? NULL : (int) $number;
+		$this->_offset = $this->_limit_value($number, 'offset');
 
 		return $this;
 	}

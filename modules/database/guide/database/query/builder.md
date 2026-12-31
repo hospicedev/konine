@@ -72,6 +72,16 @@ This query would generate the following SQL:
 
     SELECT * FROM `posts` LIMIT 10 OFFSET 30
 
+By default, values are cast to integers, so mistakes such as `limit(FALSE)` or `limit('abc')` become `LIMIT 0` and return no rows. To throw a [Kohana_Exception] for invalid values instead, turn on strict limits in your bootstrap, after the call to `Kohana::modules()`:
+
+    Database_Query_Builder::$strict_limits = TRUE;
+
+`limit()` and `offset()` then accept only `NULL`, whole numbers from 0 to `PHP_INT_MAX`, and strings containing only the digits 0-9. Whole floats such as `5.0` are accepted, because `floor()` and `ceil()` return floats.
+
+The setting applies to the whole application, including modules, and to `UPDATE` and `DELETE` queries. With [ORM], the exception is thrown when the query is built, for example by `find_all()`, rather than when `limit()` is called.
+
+[!!] Strict limits also reject negative numbers, including `limit(-1)`, which SQLite treats as no limit. Use `limit(NULL)` instead. Validate request values such as `?limit=abc` before passing them to the query builder, or they will cause an exception.
+
 ### Select - ORDER BY
 
 Often you will want the results in a particular order and rather than sorting the results, it's better to have the results returned to you in the correct order. You can do this by using the order_by() method. It takes the column name and an optional direction string as the parameters. Multiple `order_by()` methods can be used to add additional sorting capability.
